@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Abdul Kalam — Design Educator & UX Specialist</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  
+  <style>
+    /* ============================================================
+       WCAG AAA / 3A11 ACCESSIBILITY TOKENS & SYSTEM ROOT
+    ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      /* Core Variables (Ensuring >= 7:1 Contrast Ratio for Body Texts where applicable) */
+      --blue: #0044FF;
+      --blue-accessible: #0037cc;
+      --font-display: 'Bodoni Moda', 'Times New Roman', serif;
+      --font-ui: Helvetica, Arial, sans-serif;
+      --font-body: 'Poppins', Arial, sans-serif;
+      
+      /* Light Theme Base Tokens */
+      --bg-primary: #FFFFFF;
+      --bg-secondary: #F8F9FA;
+      --text-main: #111111;
+      --text-muted: #4B5563; /* Enhanced dark gray for strict readability compliance */
+      --border: #B3B3B3;      /* Clear 3:1 graphical boundary visibility */
+      --nav-bg: rgba(255, 255, 255, 0.85);
+      --card-bg: #FFFFFF;
+    }
+
+    [data-theme="dark"] {
+      /* Dark Theme Base Tokens */
+      --bg-primary: #0A0D14;
+      --bg-secondary: #121722;
+      --text-main: #F3F4F6;
+      --text-muted: #9CA3AF;
+      --border: #4B5563;
+      --nav-bg: rgba(10, 13, 20, 0.85);
+      --card-bg: #121722;
+      --blue: #3B82F6;
+    }
+
+    html { 
+      scroll-behavior: smooth; 
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-weight: 300;
+      font-size: 16px; /* Base 16px to prevent responsive sizing visual scale loss */
+      line-height: 1.7;
+      overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* WCAG AAA Keyboard focus indicators */
+    a:focus-visible, 
+    button:focus-visible, 
+    input:focus-visible,
+    [tabindex="0"]:focus-visible {
+      outline: 3px dashed var(--blue);
+      outline-offset: 4px;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; height: auto; }
+
+    .skip-to-content {
+      position: absolute;
+      top: -100px;
+      left: 20px;
+      background: var(--blue);
+      color: white;
+      padding: 12px 24px;
+      z-index: 1000;
+      font-family: var(--font-ui);
+      font-weight: 600;
+      transition: top 0.2s ease;
+    }
+    .skip-to-content:focus { top: 20px; }
+
+    /* Background Canvas Grounding */
+    #space-bg {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* ============================================================
+       TYPOGRAPHIC ANIMATIONS & MICRO INTERACTIONS
+    ============================================================ */
+    .word-trigger {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: bottom;
+    }
+    .word-animate {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(100%);
+      animation: textReveal 0.8s cubic-bezier(0.2, 1, 0.3, 1) forwards;
+    }
+    .hero-name .word-trigger:nth-child(2) .word-animate { animation-delay: 0.15s; }
+
+    @keyframes textReveal {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Interactive UI element micro-scaling */
+    .btn-interact {
+      transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s, color 0.2s, border-color 0.2s;
+    }
+    .btn-interact:hover {
+      transform: translateY(-2px);
+    }
+    .btn-interact:active {
+      transform: translateY(1px);
+    }
+
+    /* Link highlight lines */
+    .nav-links a {
+      position: relative;
+      padding: 4px 0;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 100%; height: 2px;
+      background-color: var(--blue);
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .nav-links a:hover::after,
+    .nav-links a.active::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+
+    /* ============================================================
+       NAVIGATION CONFIGURATION & TOGGLE ENGINE
+    ============================================================ */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 48px;
+      height: 70px;
+    }
+
+    .nav-logo {
+      font-family: var(--font-ui);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .nav-logo span { color: var(--blue); }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-family: var(--font-ui);
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--blue); }
+
+    /* Custom Accessible Toggle Switch */
+    .toggle-container {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .toggle-label {
+      font-family: var(--font-ui);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .toggle-switch {
+      position: relative;
+      width: 48px;
+      height: 24px;
+      background-color: #CBD5E1;
+      border-radius: 24px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: background-color 0.3s;
+    }
+    [data-theme="dark"] .toggle-switch {
+      background-color: var(--blue);
+    }
+    .toggle-switch:focus-visible {
+      border-color: var(--text-main);
+      outline: 2px solid var(--blue);
+    }
+    .toggle-handle {
+      position: absolute;
+      top: 2px; left: 2px;
+      width: 16px; height: 16px;
+      background-color: white;
+      border-radius: 50%;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      user-select: none;
+    }
+    [data-theme="dark"] .toggle-handle {
+      transform: translateX(24px);
+    }
+
+    .nav-cta {
+      font-family: var(--font-ui);
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: var(--text-main);
+      color: var(--bg-primary);
+      padding: 10px 22px;
+    }
+    .nav-cta:hover { background: var(--blue); color: white; }
+
+    /* ============================================================
+       HERO FRAMEWORK
+    ============================================================ */
+    .hero {
+      margin-top: 70px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      min-height: calc(100vh - 70px);
+    }
+
+    .hero-left {
+      padding: 80px 64px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border-right: 1px solid var(--border);
+    }
+
+    .hero-eyebrow {
+      font-family: var(--font-ui);
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 24px;
+      font-weight: 700;
+    }
+
+    .hero-name {
+      font-family: var(--font-display);
+      font-size: clamp(48px, 5.5vw, 80px);
+      line-height: 1.1;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin-bottom: 16px;
+    }
+    .hero-name em { font-style: italic; color: var(--blue); }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(20px, 2.2vw, 28px);
+      font-weight: 400;
+      font-style: italic;
+      color: var(--text-muted);
+      margin-bottom: 36px;
+    }
+
+    .hero-bio {
+      font-size: 16px;
+      line-height: 1.8;
+      color: var(--text-muted);
+      max-width: 460px;
+      margin-bottom: 48px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      font-family: var(--font-ui);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: var(--blue);
+      color: #FFFFFF;
+      padding: 14px 30px;
+    }
+    .btn-primary:hover { background: var(--blue-accessible); }
+
+    .btn-ghost {
+      font-family: var(--font-ui);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border: 1px solid var(--text-main);
+      color: var(--text-main);
+      padding: 13px 30px;
+    }
+    .btn-ghost:hover { background: var(--text-main); color: var(--bg-primary); }
+
+    .hero-right {
+      position: relative;
+      background: var(--bg-secondary);
+      overflow: hidden;
+    }
+
+    .hero-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+    }
+
+    .hero-img-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      color: var(--text-muted);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .hero-stat-bar {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(11, 14, 20, 0.92);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .hero-stat {
+      padding: 24px;
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .hero-stat:last-child { border-right: none; }
+
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+    .stat-num span { color: var(--blue); }
+
+    .stat-label {
+      font-family: var(--font-ui);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.6);
+      margin-top: 4px;
+    }
+
+    /* ============================================================
+       SECTIONS STRUCTURAL LAYOUT
+    ============================================================ */
+    section { 
+      padding: 120px 48px; 
+      position: relative;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      gap: 24px;
+      margin-bottom: 64px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 24px;
+    }
+
+    .section-label {
+      font-family: var(--font-ui);
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--blue);
+      font-weight: 700;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(32px, 4vw, 52px);
+      font-weight: 600;
+      line-height: 1.1;
+    }
+    .section-title em { font-style: italic; color: var(--blue); }
+
+    /* ============================================================
+       WORK TIMELINE GRID
+    ============================================================ */
+    .exp-grid { display: grid; grid-template-columns: 240px 1fr; gap: 0; }
+    .exp-item { display: contents; }
+
+    .exp-item:not(:last-child) .exp-left,
+    .exp-item:not(:last-child) .exp-right {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .exp-left { padding: 48px 32px 48px 0; }
+    .exp-period {
+      font-family: var(--font-ui);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .exp-right { padding: 48px 0 48px 48px; border-left: 1px solid var(--border); }
+    .exp-role { font-family: var(--font-display); font-size: 24px; font-weight: 600; margin-bottom: 6px; }
+    .exp-org {
+      font-family: var(--font-ui);
+      font-size: 13px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+    .exp-desc { color: var(--text-muted); font-size: 15px; line-height: 1.8; max-width: 720px; }
+    
+    .exp-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+    .tag {
+      font-family: var(--font-ui);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CAPABILITIES GRID
+    ============================================================ */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .skill-cell {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      padding: 36px 32px;
+      transition: transform 0.3s cubic-bezier(0.2, 1, 0.3, 1), border-color 0.3s;
+    }
+    .skill-cell:hover {
+      transform: translateY(-4px);
+      border-color: var(--blue);
+    }
+
+    .skill-icon { font-size: 24px; color: var(--blue); margin-bottom: 16px; }
+    .skill-name { font-family: var(--font-ui); font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; }
+    .skill-type { font-family: var(--font-body); font-size: 13px; color: var(--text-muted); margin-top: 6px; }
+
+    /* ============================================================
+       GOVERNANCE / BOARDS
+    ============================================================ */
+    .academia-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .academia-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      padding: 44px 36px;
+      transition: border-color 0.3s, transform 0.3s cubic-bezier(0.2, 1, 0.3, 1);
+    }
+    .academia-card:hover { border-color: var(--blue); transform: translateY(-4px); }
+    .academia-year { font-family: var(--font-display); font-size: 44px; font-weight: 600; color: var(--blue); margin-bottom: 16px; line-height: 1; }
+    .academia-role { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+    .academia-org { font-family: var(--font-ui); font-size: 12px; letter-spacing: 0.05em; color: var(--text-muted); text-transform: uppercase; }
+
+    /* ============================================================
+       OUTREACH & MASTERCLASSES
+    ============================================================ */
+    .workshop-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+    .workshop-item { border-top: 3px solid var(--blue); padding-top: 28px; }
+    .workshop-venue { font-family: var(--font-display); font-size: 20px; font-weight: 600; margin-bottom: 12px; }
+    .workshop-topic { color: var(--text-muted); font-size: 14px; line-height: 1.7; }
+
+    /* ============================================================
+       EDUCATION SHELLS
+    ============================================================ */
+    .edu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .edu-card {
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      padding: 40px;
+      border-left: 4px solid var(--blue);
+    }
+    .edu-degree { font-family: var(--font-display); font-size: 24px; font-weight: 600; margin-bottom: 8px; }
+    .edu-school { font-family: var(--font-ui); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--blue); margin-bottom: 12px; font-weight: 600; }
+    .edu-period { font-size: 14px; color: var(--text-muted); }
+
+    /* ============================================================
+       CONTACT SYSTEMS ARCHITECTURE
+    ============================================================ */
+    .contact-split { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; }
+    .contact-headline { font-family: var(--font-display); font-size: clamp(38px, 4.5vw, 60px); font-weight: 600; line-height: 1.1; margin-bottom: 24px; }
+    .contact-headline em { font-style: italic; color: var(--blue); }
+    .contact-sub { color: var(--text-muted); font-size: 16px; line-height: 1.8; max-width: 400px; }
+    
+    .contact-details { display: flex; flex-direction: column; gap: 24px; }
+    .contact-line { display: flex; flex-direction: column; gap: 6px; padding-bottom: 24px; border-bottom: 1px solid var(--border); }
+    .contact-line:last-child { border-bottom: none; }
+    .contact-key { font-family: var(--font-ui); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue); font-weight: bold; }
+    .contact-val { font-size: 16px; font-weight: 500; }
+    .contact-val:hover { color: var(--blue); }
+
+    /* ============================================================
+       INTERACTION UTILITIES
+    ============================================================ */
+    .filter-bar { display: flex; margin-bottom: 48px; border: 1px solid var(--border); width: fit-content; background: var(--bg-primary); }
+    .filter-btn {
+      font-family: var(--font-ui); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 12px 24px; background: none; border: none; border-right: 1px solid var(--border);
+      cursor: pointer; color: var(--text-muted); font-weight: 600; transition: all 0.2s;
+    }
+    .filter-btn:last-child { border-right: none; }
+    .filter-btn:hover, .filter-btn.active { background: var(--blue); color: #FFFFFF; }
+    
+    .exp-item.hidden .exp-left, .exp-item.hidden .exp-right { display: none; }
+
+    footer {
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border);
+      padding: 40px 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .footer-logo { font-family: var(--font-ui); font-size: 14px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+    .footer-logo span { color: var(--blue); }
+    .footer-copy { font-size: 13px; color: var(--text-muted); }
+
+    /* ============================================================
+       RESPONSIVE MATRIX (TABLET & MOBILE ENGINE)
+    ============================================================ */
+    @media (max-width: 1024px) {
+      nav { padding: 0 24px; }
+      section { padding: 80px 24px; }
+      .hero { grid-template-columns: 1fr; }
+      .hero-left { padding: 60px 24px; border-right: none; border-bottom: 1px solid var(--border); }
+      .hero-right { min-height: 500px; }
+      .exp-grid { grid-template-columns: 180px 1fr; }
+      .academia-grid { grid-template-columns: repeat(2, 1fr); }
+      .workshop-list { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; } /* Clear screen ground space */
+      .exp-grid { grid-template-columns: 1fr; }
+      .exp-item { display: block; }
+      .exp-left { padding: 32px 0 0 0; }
+      .exp-right { padding: 12px 0 32px 0; border-left: none; border-bottom: 1px solid var(--border); }
+      .academia-grid { grid-template-columns: 1fr; }
+      .workshop-list { grid-template-columns: 1fr; }
+      .edu-grid { grid-template-columns: 1fr; }
+      .contact-split { grid-template-columns: 1fr; gap: 48px; }
+      footer { flex-direction: column; gap: 16px; text-align: center; }
+    }
+
+    @media (max-width: 480px) {
+      .hero-right { min-height: 380px; }
+      .hero-stat-bar { grid-template-columns: 1fr; }
+      .hero-stat { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.1); }
+      .skills-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Strict Accessibility Motion Safeguard (3A11 Ecosystem Requirement) */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-delay: -1s !important;
+        animation-duration: -1s !important;
+        animation-iteration-count: 1 !important;
+        background-attachment: initial !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0s !important;
+        transition-delay: 0s !important;
+      }
+      #space-bg { display: none; }
+      .word-animate { transform: none !important; opacity: 1 !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <a href="#main-content" class="skip-to-content">Skip to main content</a>
+
+  <!-- Floating Crystal Matrix Canvas Engine -->
+  <canvas id="space-bg"></canvas>
+
+  <!-- ============================================================
+       NAVIGATION INTERACTION ZONE
+  ============================================================ */ -->
+  <nav aria-label="Main Navigation Hub">
+    <div class="nav-logo">Abdul <span>Kalam</span></div>
+    <div class="nav-right">
+      <ul class="nav-links">
+        <li><a href="#experience" class="active">Work</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#academia">Academia</a></li>
+        <li><a href="#workshops">Workshops</a></li>
+        <li><a href="#education">Education</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      
+      <!-- Day/Night Functional Form Switcher Toggle -->
+      <div class="toggle-container">
+        <span class="toggle-label" id="theme-toggle-status">Day</span>
+        <button class="toggle-switch btn-interact" 
+                id="mode-toggle-trigger" 
+                role="switch" 
+                aria-checked="false" 
+                aria-labelledby="theme-toggle-status" 
+                title="Toggle day and night environments">
+          <span class="toggle-handle" id="mode-toggle-indicator">☀️</span>
+        </button>
+      </div>
+      
+      <a href="mailto:AK.KALAM110@GMAIL.COM" class="nav-cta btn-interact">Hire Me</a>
+    </div>
+  </nav>
+
+  <!-- ============================================================
+       MAIN DISPLAY MATRIX
+  ============================================================ */ -->
+  <main id="main-content">
+    <section class="hero" id="home" aria-label="Introduction Profile">
+      <div class="hero-left">
+        <p class="hero-eyebrow">Design Educator &amp; UX Specialist · Delhi, India</p>
+        <h1 class="hero-name">
+          <span class="word-trigger"><span class="word-animate">Abdul</span></span><br>
+          <span class="word-trigger"><span class="word-animate"><em>Kalam</em></span></span>
+        </h1>
+        <p class="hero-title">Shaping the next generation of design thinkers</p>
+        <p class="hero-bio">
+          Self-motivated design professional aiming to augment new experiences in Design Education—
+          boosting innovation at the intersection of UX practice and academic leadership.
+        </p>
+        <div class="hero-actions">
+          <a href="#experience" class="btn-primary btn-interact">View Experience</a>
+          <a href="#contact" class="btn-ghost btn-interact">Get in Touch</a>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <img
+          src="6eefd498-dad7-4213-8d2c-4c42ab7cca0f.jpeg"
+          alt="Abdul Kalam Portrait"
+          class="hero-img"
+          onerror="this.style.display='none'; document.getElementById('img-fallback-node').style.display='flex';"
+        />
+        <div id="img-fallback-node" class="hero-img-placeholder" style="display:none; position:absolute; inset:0;">
+          <span>Abdul Kalam Profile ग्राउंड</span>
+        </div>
+
+        <div class="hero-stat-bar">
+          <div class="hero-stat">
+            <div class="stat-num">7<span>+</span></div>
+            <div class="stat-label">Years in Design</div>
+          </div>
+          <div class="hero-stat">
+            <div class="stat-num">10<span>k</span></div>
+            <div class="stat-label">Teachers Trained</div>
+          </div>
+          <div class="hero-stat">
+            <div class="stat-num">5<span>+</span></div>
+            <div class="stat-label">Universities</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         WORK CHRONOLOGY MODULE
+    ============================================================ -->
+    <section id="experience" aria-labelledby="heading-experience">
+      <div class="section-header">
+        <span class="section-label">Career</span>
+        <h2 class="section-title" id="heading-experience">Employment <em>History</em></h2>
+      </div>
+
+      <div class="filter-bar" role="tablist" aria-label="Filter career history updates">
+        <button class="filter-btn active" data-filter="all" role="tab" aria-selected="true">All Fields</button>
+        <button class="filter-btn" data-filter="academia" role="tab" aria-selected="false">Academia</button>
+        <button class="filter-btn" data-filter="industry" role="tab" aria-selected="false">Industry</button>
+      </div>
+
+      <div class="exp-grid">
+        <div class="exp-item" data-cat="academia">
+          <div class="exp-left"><p class="exp-period">Aug 2023<br>— Present</p></div>
+          <div class="exp-right">
+            <h3 class="exp-role">Assistant Professor</h3>
+            <p class="exp-org">DIT University (ImaginXP / Collegedekho) · Dehradun</p>
+            <p class="exp-desc">
+              Teaching UX Design, Fintech Design, and Service Design to undergraduate and postgraduate students.
+              Developing and implementing new curriculum across all three disciplines, grounding academic content
+              in current industry practice.
+            </p>
+            <div class="exp-tags">
+              <span class="tag">UX Design</span><span class="tag">Fintech Design</span><span class="tag">Service Design</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="exp-item" data-cat="industry">
+          <div class="exp-left"><p class="exp-period">Feb 2023<br>— Jul 2023</p></div>
+          <div class="exp-right">
+            <h3 class="exp-role">Sr. UX Designer</h3>
+            <p class="exp-org">MAQ Software · Noida</p>
+            <p class="exp-desc">
+              Delivered exceptional user experiences for enterprise clients across Europe and Canada,
+              specialising in B2B Power BI solutions. Handled client interactions during PST shifts,
+              led UI iterations in Figma and Adobe XD, and ensured optimal user satisfaction across
+              multiple high-value projects.
+            </p>
+            <div class="exp-tags">
+              <span class="tag">Figma</span><span class="tag">Adobe XD</span><span class="tag">Power BI</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="exp-item" data-cat="academia">
+          <div class="exp-left"><p class="exp-period">Aug 2019<br>— Feb 2023</p></div>
+          <div class="exp-right">
+            <h3 class="exp-role">UX Faculty</h3>
+            <p class="exp-org">ImaginXP · Multiple Universities</p>
+            <p class="exp-desc">
+              Trained the next generation of designers in HCI, Design Research, Interaction Design, and
+              Design Thinking. Delivered the SIATP programme (AICTE &amp; MOE), training 10,000+ teachers
+              in Design Thinking. Served as Lead Designer on the My Coach Ed-tech app.
+            </p>
+            <div class="exp-tags">
+              <span class="tag">HCI</span><span class="tag">Design Thinking</span><span class="tag">AICTE Ecosystem</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="exp-item" data-cat="industry">
+          <div class="exp-left"><p class="exp-period">Jun 2018<br>— Aug 2019</p></div>
+          <div class="exp-right">
+            <h3 class="exp-role">Assistant Creative Head</h3>
+            <p class="exp-org">CLG Retail · Noida</p>
+            <p class="exp-desc">
+              Led GUI and UX creative direction for the brand IAAH—responsible for developing a cohesive
+              visual language and ensuring consistent digital experiences across all brand platforms.
+            </p>
+            <div class="exp-tags">
+              <span class="tag">GUI Architecture</span><span class="tag">Brand Systems</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         CAPABILITIES ARSENAL
+    ============================================================ -->
+    <section id="skills" aria-labelledby="heading-skills">
+      <div class="section-header">
+        <span class="section-label">Capabilities</span>
+        <h2 class="section-title" id="heading-skills">Skills &amp; <em>Tools</em></h2>
+      </div>
+
+      <div class="skills-grid">
+        <div class="skill-cell">
+          <div class="skill-icon">✦</div>
+          <div class="skill-name">Figma</div>
+          <div class="skill-type">Design System Studio</div>
+        </div>
+        <div class="skill-cell">
+          <div class="skill-icon">✦</div>
+          <div class="skill-name">Adobe XD</div>
+          <div class="skill-type">Prototyping Framework</div>
+        </div>
+        <div class="skill-cell">
+          <div class="skill-icon">◈</div>
+          <div class="skill-name">Design Research</div>
+          <div class="skill-type">Analytical Vector</div>
+        </div>
+        <div class="skill-cell">
+          <div class="skill-icon">◈</div>
+          <div class="skill-name">System Thinking</div>
+          <div class="skill-type">Structural Vector</div>
+        </div>
+        <div class="skill-cell">
+          <div class="skill-icon">◈</div>
+          <div class="skill-name">Interaction Design</div>
+          <div class="skill-type">Core UX Discipline</div>
+        </div>
+        <div class="skill-cell">
+          <div class="skill-icon">◈</div>
+          <div class="skill-name">Fintech Design</div>
+          <div class="skill-type">Specialised Arena</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         ACADEMIC BOARDS GOVERNANCE
+    ============================================================ -->
+    <section id="academia" aria-labelledby="heading-academia">
+      <div class="section-header">
+        <span class="section-label">Governance</span>
+        <h2 class="section-title" id="heading-academia">Academic <em>Boards</em></h2>
+      </div>
+
+      <div class="academia-grid">
+        <div class="academia-card">
+          <div class="academia-year">2023</div>
+          <div class="academia-role">External Member, Board of Studies</div>
+          <div class="academia-org">Galgotias University, Maharashtra</div>
+        </div>
+        <div class="academia-card">
+          <div class="academia-year">2020</div>
+          <div class="academia-role">Member, Curriculum Structure Committee</div>
+          <div class="academia-org">Jamia Millia Islamia, New Delhi</div>
+        </div>
+        <div class="academia-card">
+          <div class="academia-year">2019</div>
+          <div class="academia-role">Member, Board of Studies (B.Des UX)</div>
+          <div class="academia-org">Sandip University, Nashik</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         OUTREACH MODULE
+    ============================================================ -->
+    <section id="workshops" aria-labelledby="heading-workshops">
+      <div class="section-header">
+        <span class="section-label">Outreach</span>
+        <h2 class="section-title" id="heading-workshops">Masterclasses &amp; <em>Workshops</em></h2>
+      </div>
+
+      <div class="workshop-list">
+        <div class="workshop-item">
+          <h3 class="workshop-venue">ATLAS SkillTech University</h3>
+          <p class="workshop-topic">Expert masterclass session mapping Ethnography and Empathy Design frameworks.</p>
+        </div>
+        <div class="workshop-item">
+          <h3 class="workshop-venue">VGU Jaipur</h3>
+          <p class="workshop-topic">Introductory structural analysis outlining AR implementation factors in design spaces.</p>
+        </div>
+        <div class="workshop-item">
+          <h3 class="workshop-venue">Pearl Academy, New Delhi</h3>
+          <p class="workshop-topic">Strategic panels addressing modern UX paths altered by artificial intelligence layers.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         FORMATION MODULE
+    ============================================================ -->
+    <section id="education" aria-labelledby="heading-education">
+      <div class="section-header">
+        <span class="section-label">Formation</span>
+        <h2 class="section-title" id="heading-education">Education &amp; <em>Certifications</em></h2>
+      </div>
+
+      <div class="edu-grid">
+        <div class="edu-card">
+          <h3 class="edu-degree">Master in Design</h3>
+          <div class="edu-school">National Institute of Fashion Technology (NIFT) · New Delhi</div>
+          <div class="edu-period">Aug 2016 — May 2018</div>
+        </div>
+        <div class="edu-card">
+          <h3 class="edu-degree">B.Com (Honours)</h3>
+          <div class="edu-school">University of Delhi · New Delhi</div>
+          <div class="edu-period">Apr 2013 — Mar 2016</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         CONTACT HUB
+    ============================================================ -->
+    <section id="contact" aria-labelledby="heading-contact">
+      <div class="section-header">
+        <span class="section-label">Connect</span>
+        <h2 class="section-title" id="heading-contact">Let's <em>Work</em> Together</h2>
+      </div>
+
+      <div class="contact-split">
+        <div>
+          <h3 class="contact-headline">Open to<br><em>collaboration</em><br>&amp; consulting.</h3>
+          <p class="contact-sub">Building forward-looking interaction design pathways across international platforms.</p>
+        </div>
+        <div class="contact-details">
+          <div class="contact-line">
+            <span class="contact-key">Email</span>
+            <a href="mailto:AK.KALAM110@GMAIL.COM" class="contact-val">AK.KALAM110@GMAIL.COM</a>
+          </div>
+          <div class="contact-line">
+            <span class="contact-key">Phone</span>
+            <a href="tel:+919811914601" class="contact-val">+91 98119 14601</a>
+          </div>
+          <div class="contact-line">
+            <span class="contact-key">Location</span>
+            <span class="contact-val">Delhi, India</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================================
+       ACCESSIBLE SITE TERMINATION FOOTER
+  ============================================================ -->
+  <footer role="contentinfo">
+    <div class="footer-logo">Abdul <span>Kalam</span></div>
+    <p class="footer-copy">© 2026 Abdul Kalam · Design Education Portfolio Node</p>
+  </footer>
+
+  <!-- ============================================================
+       ENGINE SYSTEMS SCRIPT: ARCHITECTURE, TOGGLE & FLUID PARTHENON
+  ============================================================ -->
+  <script>
+    /* ------------------------------------------------------------
+       THEME CONTROLLER & SWITCH ENGINE (3A11 TOGGLE STYLE)
+    ------------------------------------------------------------ */
+    const modeToggle = document.getElementById('mode-toggle-trigger');
+    const toggleIndicator = document.getElementById('mode-toggle-indicator');
+    const statusText = document.getElementById('theme-toggle-status');
+
+    modeToggle.addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      if (isDark) {
+        document.documentElement.removeAttribute('data-theme');
+        modeToggle.setAttribute('aria-checked', 'false');
+        toggleIndicator.textContent = '☀️';
+        statusText.textContent = 'Day';
+      } else {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        modeToggle.setAttribute('aria-checked', 'true');
+        toggleIndicator.textContent = '🌙';
+        statusText.textContent = 'Night';
+      }
+    });
+
+    /* ------------------------------------------------------------
+       FILTER TABS CONTROLLER MESH
+    ------------------------------------------------------------ */
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const expItems   = document.querySelectorAll('.exp-item[data-cat]');
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => {
+          b.classList.remove('active');
+          b.setAttribute('aria-selected', 'false');
+        });
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+
+        const scope = btn.dataset.filter;
+        expItems.forEach(item => {
+          if (scope === 'all' || item.dataset.cat === scope) {
+            item.classList.remove('hidden');
+          } else {
+            item.classList.add('hidden');
+          }
+        });
+      });
+    });
+
+    /* ------------------------------------------------------------
+       SCROLL OBSERVER VECTOR
+    ------------------------------------------------------------ */
+    const observerTargets = document.querySelectorAll('section[id]');
+    const navAnchors      = document.querySelectorAll('.nav-links a');
+
+    const scrollObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          navAnchors.forEach(anchor => {
+            anchor.classList.toggle('active', anchor.getAttribute('href') === '#' + entry.target.id);
+          });
+        }
+      });
+    }, { threshold: 0.25 });
+
+    observerTargets.forEach(target => scrollObserver.observe(target));
+
+    /* ------------------------------------------------------------
+       HIGH PERFORMANCE DYNAMIC ASTEROID CANVAS SIMULATION ENGINE
+       Configured Matrix: Sapphire Fields, 1/10 Emeralds, 1/20 Rubies
+    ------------------------------------------------------------ */
+    const canvas = document.getElementById('space-bg');
+    const ctx = canvas.getContext('2d');
+
+    let spaceEntities = [];
+    const maxEntitiesCount = 50;
+
+    function adjustCanvasScale() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', adjustCanvasScale);
+    adjustCanvasScale();
+
+    class CelestialBody {
+      constructor() {
+        this.reinitialize();
+        this.positionY = Math.random() * canvas.height; 
+      }
+
+      reinitialize() {
+        this.positionX = Math.random() * canvas.width;
+        this.positionY = -40;
+        this.scaleSize = Math.random() * 5 + 3;
+        this.driftSpeedY = Math.random() * 0.35 + 0.15;
+        this.driftSpeedX = (Math.random() - 0.5) * 0.15;
+        this.rotationalAngle = Math.random() * Math.PI * 2;
+        this.angularVelocity = (Math.random() - 0.5) * 0.015;
+
+        // Mathematical distribution matrix mapping requested crystal parameters
+        const operationalSeed = Math.random();
+        if (operationalSeed < 0.05) {
+          this.classification = 'ruby'; // 1/20 Frequency
+        } else if (operationalSeed < 0.15) {
+          this.classification = 'emerald'; // 1/10 Frequency
+        } else if (operationalSeed < 0.65) {
+          this.classification = 'sapphire'; // Primary ground matrix
+        } else {
+          this.classification = 'asteroid'; // Debris fields background mapping
+        }
+      }
+
+      compute() {
+        this.positionY += this.driftSpeedY;
+        this.positionX += this.driftSpeedX;
+        this.rotationalAngle += this.angularVelocity;
+
+        if (this.positionY > canvas.height + 40 || this.positionX < -40 || this.positionX > canvas.width + 40) {
+          this.reinitialize();
+        }
+      }
+
+      render() {
+        ctx.save();
+        ctx.translate(this.positionX, this.positionY);
+        ctx.rotate(this.rotationalAngle);
+
+        const activeDarkState = document.documentElement.getAttribute('data-theme') === 'dark';
+
+        switch(this.classification) {
+          case 'sapphire':
+            ctx.fillStyle = activeDarkState ? 'rgba(59, 130, 246, 0.25)' : 'rgba(0, 68, 255, 0.08)';
+            ctx.strokeStyle = activeDarkState ? 'rgba(96, 165, 250, 0.45)' : 'rgba(0, 68, 255, 0.2)';
+            ctx.lineWidth = 1;
+            this.drawGemstoneGeometry(4); // Rhomboid cut
+            break;
+            
+          case 'emerald':
+            ctx.fillStyle = activeDarkState ? 'rgba(16, 185, 129, 0.3)' : 'rgba(16, 185, 129, 0.09)';
+            ctx.strokeStyle = activeDarkState ? 'rgba(52, 211, 153, 0.5)' : 'rgba(52, 211, 153, 0.25)';
+            ctx.lineWidth = 1;
+            this.drawGemstoneGeometry(6); // Hexagonal cut
+            break;
+            
+          case 'ruby':
+            ctx.fillStyle = activeDarkState ? 'rgba(239, 68, 68, 0.35)' : 'rgba(239, 68, 68, 0.1)';
+            ctx.strokeStyle = activeDarkState ? 'rgba(248, 113, 113, 0.55)' : 'rgba(248, 113, 113, 0.25)';
+            ctx.lineWidth = 1;
+            this.drawGemstoneGeometry(3); // Triangular variant
+            break;
+            
+          case 'asteroid':
+            ctx.fillStyle = activeDarkState ? 'rgba(156, 163, 175, 0.08)' : 'rgba(17, 17, 17, 0.03)';
+            ctx.beginPath();
+            ctx.arc(0, 0, this.scaleSize * 0.8, 0, Math.PI * 2);
+            ctx.fill();
+            break;
+        }
+
+        ctx.restore();
+      }
+
+      drawGemstoneGeometry(verticesCount) {
+        ctx.beginPath();
+        for (let idx = 0; idx < verticesCount; idx++) {
+          const currentStepAngle = (idx / verticesCount) * Math.PI * 2;
+          const computeX = Math.cos(currentStepAngle) * this.scaleSize;
+          const computeY = Math.sin(currentStepAngle) * this.scaleSize * 1.3;
+          if (idx === 0) ctx.moveTo(computeX, computeY);
+          else ctx.lineTo(computeX, computeY);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+
+    for (let index = 0; index < maxEntitiesCount; index++) {
+      spaceEntities.push(new CelestialBody());
+    }
+
+    function processSimulationFrame() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      spaceEntities.forEach(body => {
+        body.compute();
+        body.render();
+      });
+      requestAnimationFrame(processSimulationFrame);
+    }
+    requestAnimationFrame(processSimulationFrame);
+  </script>
+</body>
+</html>
